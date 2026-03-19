@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>訪問介護 書類自動作成システム</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap');
+
+  :root {
+    --primary: #1a4a6e;
+    --primary-light: #2563a0;
+    --accent: #e8a020;
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface2: #eef2f8;
+    --border: #c8d8e8;
+    --text: #1a2535;
+    --text-sub: #5a7090;
+    --success: #2e8b57;
+    --radius: 10px;
+    --shadow: 0 2px 16px rgba(26,74,110,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ===== LOGIN PAGE ===== */
+  #loginPage {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f2d4a 0%, #1a4a6e 50%, #2563a0 100%);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-box {
+    background: white; border-radius: 18px; padding: 44px 40px;
+    width: 100%; max-width: 420px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+    animation: loginFadeIn 0.4s ease;
+  }
+  @keyframes loginFadeIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  .login-logo { text-align: center; margin-bottom: 28px; }
+  .login-logo .logo-icon { font-size: 42px; margin-bottom: 10px; }
+  .login-logo h1 { font-family: 'Noto Serif JP', serif; font-size: 18px; font-weight: 700; color: var(--primary); letter-spacing: 0.04em; }
+  .login-logo p { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+  .login-field { margin-bottom: 16px; }
+  .login-field label { display: block; font-size: 12px; font-weight: 700; color: var(--text-sub); margin-bottom: 6px; letter-spacing: 0.06em; }
+  .login-field input { width: 100%; border: 1.5px solid var(--border); border-radius: 8px; padding: 11px 14px; font-size: 14px; font-family: 'Noto Sans JP', sans-serif; transition: border-color 0.15s; }
+  .login-field input:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(37,99,160,0.12); }
+  .login-error { background: #fdecea; border: 1px solid #f5c6c6; border-radius: 7px; padding: 10px 14px; font-size: 13px; color: #c0392b; margin-bottom: 16px; display: none; }
+  .btn-login { width: 100%; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border: none; border-radius: 9px; padding: 13px; font-size: 15px; font-weight: 700; font-family: 'Noto Sans JP', sans-serif; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 14px rgba(26,74,110,0.3); margin-top: 4px; }
+  .btn-login:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(26,74,110,0.4); }
+  .login-footer { text-align: center; margin-top: 18px; font-size: 12px; color: var(--text-sub); }
+
+  /* ===== ROLE BADGE ===== */
+  .role-badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .role-admin { background: #fff3e0; color: #e67e22; }
+  .role-staff { background: #e8f4e8; color: #2e8b57; }
+  .role-readonly { background: #f0f0f0; color: #888; }
+
+  /* アカウント管理テーブル */
+  .account-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .account-table th { background: var(--surface2); padding: 8px 12px; text-align: left; font-weight: 700; color: var(--text-sub); font-size: 11px; border-bottom: 1.5px solid var(--border); }
+  .account-table td { padding: 8px 12px; border-bottom: 1px solid #e8eef5; vertical-align: middle; }
+  .account-table tr:last-child td { border-bottom: none; }
+  .account-table input, .account-table select { border: 1.5px solid var(--border); border-radius: 5px; padding: 5px 8px; font-size: 12px; font-family: 'Noto Sans JP', sans-serif; background: white; }
+  .account-table input:focus, .account-table select:focus { outline: none; border-color: var(--primary-light); }
+  .btn-danger-sm { background: none; border: 1.5px solid #e74c3c; color: #e74c3c; border-radius: 5px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; }
+  .btn-danger-sm:hover { background: #e74c3c; color: white; }
+
+  header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; padding: 18px 32px; display: flex; align-items: center; gap: 16px; box-shadow: 0 2px 12px rgba(26,74,110,0.25); }
+  .header-icon { width: 44px; height: 44px; background: rgba(255,255,255,0.18); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  header h1 { font-family: 'Noto Serif JP', serif; font-size: 20px; font-weight: 700; letter-spacing: 0.05em; }
+  header p { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+  .header-spacer { flex: 1; }
+  .btn-settings { background: rgba(255,255,255,0.15); border: 1.5px solid rgba(255,255,255,0.35); color: white; border-radius: 8px; padding: 8px 18px; font-size: 13px; font-weight: 700; font-family: 'Noto Sans JP', sans-serif; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: all 0.2s; white-space: nowrap; }
+  .btn-settings:hover { background: rgba(255,255,255,0.28); }
+
+  /* ===== SETTINGS MODAL ===== */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: white; border-radius: 14px; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+  .modal-header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; border-radius: 14px 14px 0 0; }
+  .modal-header h2 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .modal-close { background: none; border: none; color: white; font-size: 22px; cursor: pointer; opacity: 0.75; line-height: 1; }
+  .modal-close:hover { opacity: 1; }
+  .modal-body { padding: 24px; }
+  .modal-section { margin-bottom: 28px; }
+  .modal-section-title { font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--surface2); display: flex; align-items: center; gap: 7px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* Staff list */
+  .staff-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .staff-item { display: flex; align-items: center; gap: 10px; background: var(--surface2); border-radius: 8px; padding: 8px 12px; }
+  .staff-item input { flex: 1; border: 1.5px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 13px; font-family: 'Noto Sans JP', sans-serif; background: white; }
+  .staff-item input:focus { outline: none; border-color: var(--primary-light); }
+  .staff-item .staff-default { font-size: 11px; color: var(--success); font-weight: 700; white-space: nowrap; cursor: pointer; padding: 4px 8px; border-radius: 4px; background: #e8f4e8; border: none; }
+  .staff-item .staff-default.active { background: var(--success); color: white; }
+  .staff-item .staff-remove { background: none; border: none; cursor: pointer; color: #aaa; font-size: 16px; }
+  .staff-item .staff-remove:hover { color: #c0392b; }
+  .staff-select { width: 100%; border: 1.5px solid var(--border); border-radius: 6px; padding: 8px 12px; font-size: 14px; font-family: 'Noto Sans JP', sans-serif; background: white; cursor: pointer; }
+  .staff-select:focus { outline: none; border-color: var(--primary-light); }
+
+  /* Template list */
+  .tpl-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .tpl-item { background: var(--surface2); border-radius: 8px; padding: 10px 12px; position: relative; }
+  .tpl-item-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .tpl-item-header input { flex: 1; border: 1.5px solid var(--border); border-radius: 5px; padding: 5px 9px; font-size: 12px; font-family: 'Noto Sans JP', sans-serif; font-weight: 700; background: white; }
+  .tpl-item textarea { width: 100%; border: 1.5px solid var(--border); border-radius: 5px; padding: 6px 9px; font-size: 12px; font-family: 'Noto Sans JP', sans-serif; resize: vertical; min-height: 60px; background: white; }
+  .tpl-item textarea:focus, .tpl-item-header input:focus { outline: none; border-color: var(--primary-light); }
+  .tpl-remove { background: none; border: none; cursor: pointer; color: #aaa; font-size: 16px; }
+  .tpl-remove:hover { color: #c0392b; }
+
+  .btn-add-small { font-size: 12px; padding: 6px 14px; border-radius: 6px; border: 1.5px solid var(--primary); background: white; color: var(--primary); cursor: pointer; font-weight: 700; font-family: 'Noto Sans JP', sans-serif; transition: all 0.15s; }
+  .btn-add-small:hover { background: var(--primary); color: white; }
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .settings-field { display: flex; flex-direction: column; gap: 4px; }
+  .settings-field label { font-size: 11px; font-weight: 700; color: var(--text-sub); }
+  .settings-field input, .settings-field select, .settings-field textarea { border: 1.5px solid var(--border); border-radius: 6px; padding: 8px 12px; font-size: 13px; font-family: 'Noto Sans JP', sans-serif; background: white; resize: vertical; }
+  .settings-field input:focus, .settings-field select:focus, .settings-field textarea:focus { outline: none; border-color: var(--primary-light); }
+  .save-toast { position: fixed; bottom: 28px; right: 28px; background: var(--success); color: white; padding: 12px 22px; border-radius: 8px; font-size: 14px; font-weight: 700; z-index: 2000; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .save-toast.show { opacity: 1; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  .upload-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px 32px; margin-bottom: 24px; border: 1px solid var(--border); }
+  .upload-card h2 { font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+  .upload-card > p { font-size: 13px; color: var(--text-sub); margin-bottom: 18px; }
+
+  /* DOC SELECTOR */
+  .doc-selector { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .doc-check-label { display: flex; align-items: center; gap: 8px; cursor: pointer; background: var(--surface2); border: 2px solid var(--border); border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 500; color: var(--text-sub); transition: all 0.18s; user-select: none; }
+  .doc-check-label:hover { border-color: var(--primary-light); color: var(--primary); background: #e8f0fa; }
+  .doc-check-label input[type="checkbox"] { display: none; }
+  .doc-check-label.checked { background: #ddeeff; border-color: var(--primary); color: var(--primary); font-weight: 700; }
+  .doc-check-label .check-icon { width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 13px; background: white; transition: all 0.15s; }
+  .doc-check-label.checked .check-icon { background: var(--primary); border-color: var(--primary); color: white; }
+  .selector-note { font-size: 12px; color: var(--text-sub); margin-bottom: 16px; }
+  .upload-area { border: 2px dashed var(--border); border-radius: var(--radius); padding: 28px 20px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--surface2); position: relative; }
+  .upload-area:hover, .upload-area.dragover { border-color: var(--primary-light); background: #e8f0fa; }
+  .upload-area input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-icon { font-size: 32px; margin-bottom: 8px; }
+  .upload-area p { font-size: 14px; color: var(--text-sub); margin: 0; }
+  .file-list { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .file-tag { background: #ddeeff; color: var(--primary); border-radius: 20px; padding: 4px 14px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .file-tag button { background: none; border: none; cursor: pointer; color: #888; font-size: 14px; }
+  .btn-generate { margin-top: 20px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border: none; border-radius: 8px; padding: 13px 36px; font-size: 15px; font-weight: 700; font-family: 'Noto Sans JP', sans-serif; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 14px rgba(26,74,110,0.3); }
+  .btn-generate:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(26,74,110,0.4); }
+  .btn-generate:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .loading-bar { display: none; margin-top: 16px; background: var(--surface2); border-radius: 100px; height: 6px; overflow: hidden; }
+  .loading-bar.active { display: block; }
+  .loading-bar-inner { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 100px; animation: loadbar 2s ease-in-out infinite; width: 60%; }
+  @keyframes loadbar { 0% { margin-left: -60%; } 100% { margin-left: 100%; } }
+  .loading-msg { font-size: 13px; color: var(--text-sub); margin-top: 8px; text-align: center; }
+
+  .tabs-container { display: none; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); overflow: hidden; }
+  .tabs-container.visible { display: block; }
+  .tabs-header { display: flex; background: var(--surface2); border-bottom: 2px solid var(--border); overflow-x: auto; }
+  .tab-btn { flex: 1; min-width: 120px; padding: 13px 8px; background: none; border: none; cursor: pointer; font-size: 13px; font-weight: 500; font-family: 'Noto Sans JP', sans-serif; color: var(--text-sub); border-bottom: 3px solid transparent; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
+  .tab-btn:hover { color: var(--primary); }
+  .tab-btn.active { color: var(--primary); font-weight: 700; border-bottom-color: var(--primary); background: white; }
+  .tab-panel { display: none; padding: 28px 32px; }
+  .tab-panel.active { display: block; }
+
+  .form-section { margin-bottom: 24px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .form-section-title { background: var(--primary); color: white; font-size: 13px; font-weight: 700; padding: 8px 16px; letter-spacing: 0.08em; }
+  .form-section-body { padding: 16px 18px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-full { grid-column: 1 / -1; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: 11px; font-weight: 700; color: var(--text-sub); letter-spacing: 0.06em; }
+  .form-group input, .form-group textarea, .form-group select { border: 1.5px solid var(--border); border-radius: 6px; padding: 8px 12px; font-size: 13px; font-family: 'Noto Sans JP', sans-serif; color: var(--text); background: white; transition: border-color 0.15s; resize: vertical; }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(37,99,160,0.12); }
+  textarea { min-height: 70px; }
+
+  .assess-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .assess-table th { background: var(--surface2); padding: 7px 12px; text-align: left; font-weight: 700; color: var(--text-sub); font-size: 11px; border-bottom: 1.5px solid var(--border); }
+  .assess-table td { padding: 6px 10px; border-bottom: 1px solid #e8eef5; vertical-align: middle; }
+  .assess-table tr:last-child td { border-bottom: none; }
+  .assess-table td:first-child { font-size: 11px; font-weight: 700; color: var(--text-sub); white-space: nowrap; width: 130px; }
+  .assess-table td input { width: 100%; border: 1.5px solid var(--border); border-radius: 5px; padding: 5px 9px; font-size: 13px; font-family: 'Noto Sans JP', sans-serif; }
+  .assess-table td input:focus { outline: none; border-color: var(--primary-light); }
+
+  .monitor-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .monitor-table th { background: var(--primary); color: white; padding: 8px 10px; font-size: 12px; font-weight: 700; text-align: center; }
+  .monitor-table td { padding: 6px 8px; border: 1px solid var(--border); vertical-align: middle; }
+  .monitor-table input, .monitor-table select { width: 100%; border: none; background: transparent; font-size: 13px; font-family: 'Noto Sans JP', sans-serif; color: var(--text); padding: 2px 4px; }
+  .monitor-table input:focus, .monitor-table select:focus { outline: none; background: #f0f6ff; border-radius: 4px; }
+
+  /* RECORDS */
+  .record-list { display: flex; flex-direction: column; gap: 10px; }
+  .record-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; position: relative; }
+  .record-card-header { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+  .record-date-label { font-weight: 700; color: var(--primary); font-size: 14px; }
+  .record-remove { position: absolute; top: 10px; right: 12px; background: none; border: none; cursor: pointer; color: #aaa; font-size: 18px; line-height: 1; }
+  .record-remove:hover { color: #c0392b; }
+  .record-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .record-field { display: flex; flex-direction: column; gap: 3px; }
+  .record-field label { font-size: 11px; font-weight: 700; color: var(--text-sub); }
+  .record-field input, .record-field textarea, .record-field select { border: 1.5px solid var(--border); border-radius: 5px; padding: 6px 10px; font-size: 13px; font-family: 'Noto Sans JP', sans-serif; background: white; resize: vertical; }
+  .record-field input:focus, .record-field textarea:focus { outline: none; border-color: var(--primary-light); }
+
+  /* EVAL RESULT */
+  .eval-result { background: linear-gradient(135deg, #f0f7ff 0%, #e8f4e8 100%); border: 1.5px solid #a8d5a8; border-radius: 10px; padding: 22px 24px; margin-bottom: 24px; }
+  .eval-result h3 { color: var(--success); font-size: 15px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .eval-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .eval-section { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .eval-section-title { font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .eval-section p { font-size: 13px; line-height: 1.7; color: var(--text); }
+  .eval-full { grid-column: 1 / -1; }
+  .achievement-badge { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+  .ach-good { background: #d4edda; color: #155724; }
+  .ach-partial { background: #fff3cd; color: #856404; }
+  .ach-poor { background: #f8d7da; color: #721c24; }
+
+  .actions-bar { display: flex; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+  .btn-outline { border: 2px solid var(--primary); background: white; color: var(--primary); border-radius: 8px; padding: 10px 24px; font-size: 14px; font-weight: 700; font-family: 'Noto Sans JP', sans-serif; cursor: pointer; transition: all 0.2s; }
+  .btn-outline:hover { background: var(--primary); color: white; }
+  .btn-primary { background: var(--primary); color: white; border: none; border-radius: 8px; padding: 10px 24px; font-size: 14px; font-weight: 700; font-family: 'Noto Sans JP', sans-serif; cursor: pointer; transition: all 0.2s; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-accent { background: var(--accent); color: white; border: none; border-radius: 8px; padding: 12px 28px; font-size: 15px; font-weight: 700; font-family: 'Noto Sans JP', sans-serif; cursor: pointer; transition: all 0.2s; box-shadow: 0 3px 10px rgba(232,160,32,0.35); }
+  .btn-accent:hover { background: #d4900e; }
+  .btn-accent:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .info-banner { background: #e8f4ff; border: 1px solid #b3d4f5; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: var(--primary); margin-bottom: 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .badge-ai { display: inline-block; background: #e8f4e8; color: var(--success); padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-left: auto; }
+  .count-badge { background: var(--primary); color: white; border-radius: 20px; padding: 1px 8px; font-size: 11px; margin-left: 4px; }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-sub); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+  @media (max-width: 640px) {
+    .form-grid, .record-fields, .eval-grid { grid-template-columns: 1fr; }
+    .tab-panel { padding: 16px; }
+    header { padding: 14px 16px; }
+  }
+  @media print {
+    header, .upload-card, .tabs-header, .actions-bar { display: none !important; }
+    .tab-panel { display: block !important; padding: 0; }
+    .tabs-container { box-shadow: none; border: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== ログインページ ===== -->
+<div id="loginPage">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon">🏠</div>
+      <h1>訪問介護 書類自動作成システム</h1>
+      <p>アカウントにログインしてください</p>
+    </div>
+    <div class="login-error" id="loginError">IDまたはパスワードが正しくありません</div>
+    <div class="login-field">
+      <label>ログインID</label>
+      <input type="text" id="loginId" placeholder="IDを入力" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('loginPw').focus()">
+    </div>
+    <div class="login-field">
+      <label>パスワード</label>
+      <input type="password" id="loginPw" placeholder="パスワードを入力" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-login" onclick="doLogin()">ログイン</button>
+    <div class="login-footer">初回ログイン：ID <strong>admin</strong> / PW <strong>admin123</strong></div>
+
+    <!-- 設定PW リセットパネル -->
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid #e8eef5;">
+      <details id="resetDetails">
+        <summary style="cursor:pointer;font-size:12px;color:#5a7090;font-weight:700;list-style:none;display:flex;align-items:center;gap:6px;">
+          <span>🔓</span> 設定パスワードを忘れた方
+        </summary>
+        <div style="margin-top:12px;background:#f4f7fb;border-radius:8px;padding:14px;">
+          <p style="font-size:12px;color:#5a7090;margin-bottom:10px;">管理者のログインID・PWで本人確認してリセットします。</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="login-field" style="margin:0;">
+              <label>管理者ID</label>
+              <input type="text" id="resetAdminId" placeholder="管理者のID" autocomplete="off">
+            </div>
+            <div class="login-field" style="margin:0;">
+              <label>管理者パスワード</label>
+              <input type="password" id="resetAdminPw" placeholder="管理者のPW" autocomplete="off" onkeydown="if(event.key==='Enter')resetSettingsPw()">
+            </div>
+            <div id="resetMsg" style="font-size:12px;display:none;padding:6px 10px;border-radius:6px;"></div>
+            <button onclick="resetSettingsPw()" style="background:var(--primary);color:white;border:none;border-radius:7px;padding:9px;font-size:13px;font-weight:700;font-family:'Noto Sans JP',sans-serif;cursor:pointer;">
+              設定パスワードを 1234 にリセット
+            </button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- ===== メインアプリ（ログイン後に表示） ===== -->
+<div id="mainApp" style="display:none;">
+
+<header>
+  <div class="header-icon">🏠</div>
+  <div>
+    <h1>訪問介護 書類自動作成システム</h1>
+    <p>ケアプラン・訪問記録をもとにAIが書類を自動作成・評価します</p>
+  </div>
+  <div class="header-spacer"></div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <div style="text-align:right;">
+      <div style="font-size:13px;font-weight:700;color:white;" id="headerUserName"></div>
+      <div style="font-size:11px;opacity:0.7;" id="headerUserRole"></div>
+    </div>
+    <button class="btn-settings" onclick="openChangePwModal()" title="パスワード変更" style="background:rgba(255,255,255,0.1);padding:8px 12px;">🔑</button>
+    <button class="btn-settings" onclick="openSettings()" id="btnSettings">⚙️ 設定</button>
+    <button class="btn-settings" onclick="doLogout()" style="background:rgba(255,255,255,0.1);">🚪 ログアウト</button>
+  </div>
+</header>
+
+<!-- ===== 自分のPW変更モーダル ===== -->
+<div class="modal-overlay" id="changePwModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <h2>🔑 パスワード変更</h2>
+      <button class="modal-close" onclick="document.getElementById('changePwModal').classList.remove('open')">×</button>
+    </div>
+    <div class="modal-body" style="padding:24px;">
+      <p style="font-size:13px;color:var(--text-sub);margin-bottom:18px;">自分のパスワードを変更できます。</p>
+      <div class="settings-field" style="margin-bottom:14px;">
+        <label>現在のパスワード</label>
+        <input type="password" id="myPwOld" placeholder="現在のパスワード" autocomplete="current-password">
+      </div>
+      <div class="settings-field" style="margin-bottom:14px;">
+        <label>新しいパスワード</label>
+        <input type="password" id="myPwNew1" placeholder="新しいパスワード" autocomplete="new-password">
+      </div>
+      <div class="settings-field" style="margin-bottom:18px;">
+        <label>新しいパスワード（確認）</label>
+        <input type="password" id="myPwNew2" placeholder="もう一度入力" autocomplete="new-password">
+      </div>
+      <div id="myPwMsg" style="font-size:13px;margin-bottom:14px;display:none;padding:8px 12px;border-radius:6px;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn-outline" onclick="document.getElementById('changePwModal').classList.remove('open')">キャンセル</button>
+        <button class="btn-primary" onclick="doChangePw()">変更する</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PW認証モーダル ===== -->
+<div class="modal-overlay" id="pwModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header">
+      <h2>🔒 パスワード認証</h2>
+      <button class="modal-close" onclick="closePwModal()">×</button>
+    </div>
+    <div class="modal-body" style="padding:28px 24px;">
+      <p style="font-size:13px;color:var(--text-sub);margin-bottom:18px;">設定を開くにはパスワードを入力してください。</p>
+      <div class="settings-field">
+        <label>パスワード</label>
+        <input type="password" id="pwInput" placeholder="パスワードを入力" onkeydown="if(event.key==='Enter')checkPw()" autocomplete="off">
+      </div>
+      <div id="pwError" style="color:#c0392b;font-size:12px;margin-top:8px;display:none;">❌ パスワードが違います</div>
+      <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn-outline" onclick="closePwModal()">キャンセル</button>
+        <button class="btn-primary" onclick="checkPw()">確認</button>
+      </div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+        <details style="font-size:12px;color:var(--text-sub);">
+          <summary style="cursor:pointer;font-weight:700;color:var(--primary);">🔑 パスワードを変更する</summary>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+            <div class="settings-field"><label>現在のパスワード</label><input type="password" id="pwOld" placeholder="現在のPW" autocomplete="off"></div>
+            <div class="settings-field"><label>新しいパスワード</label><input type="password" id="pwNew1" placeholder="新しいPW" autocomplete="off"></div>
+            <div class="settings-field"><label>新しいパスワード（確認）</label><input type="password" id="pwNew2" placeholder="もう一度入力" autocomplete="off"></div>
+            <div id="pwChangeMsg" style="font-size:12px;margin-top:2px;display:none;"></div>
+            <button class="btn-add-small" style="align-self:flex-end;" onclick="changePw()">パスワードを変更</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>⚙️ システム設定</h2>
+      <button class="modal-close" onclick="closeSettings()">×</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- 作成者管理 -->
+      <div class="modal-section">
+        <div class="modal-section-title">👤 作成者の管理</div>
+        <div class="staff-list" id="staffList"></div>
+        <button class="btn-add-small" onclick="addStaff()">＋ 作成者を追加</button>
+        <div style="margin-top:14px;">
+          <label style="font-size:12px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:5px;">書類作成時の作成者（選択）</label>
+          <select class="staff-select" id="staffSelect" onchange="applyStaff(this.value)">
+            <option value="">-- 作成者を選択 --</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 事業所情報 -->
+      <div class="modal-section">
+        <div class="modal-section-title">🏢 事業所情報</div>
+        <div class="settings-grid">
+          <div class="settings-field" style="grid-column:1/-1;"><label>事業所名</label><input type="text" id="cfg_office" placeholder="例：訪問介護 ホームヘルプ富士"></div>
+          <div class="settings-field" style="grid-column:1/-1;"><label>居宅介護支援事業所名</label><input type="text" id="cfg_cm_office" placeholder="例：居宅介護ケアランセンター富士"></div>
+          <div class="settings-field"><label>電話番号</label><input type="text" id="cfg_tel" placeholder="例：0120-000-000"></div>
+          <div class="settings-field"><label>FAX番号</label><input type="text" id="cfg_fax" placeholder="例：0120-000-001"></div>
+          <div class="settings-field" style="grid-column:1/-1;"><label>住所</label><input type="text" id="cfg_address" placeholder="例：静岡県富士市〇〇町1-1"></div>
+        </div>
+      </div>
+
+      <!-- 書類デフォルト値 -->
+      <div class="modal-section">
+        <div class="modal-section-title">📋 書類のデフォルト値</div>
+        <div class="settings-grid">
+          <div class="settings-field">
+            <label>デフォルト介護度</label>
+            <select id="cfg_care_level">
+              <option value="">-- 選択 --</option>
+              <option>要支援1</option><option>要支援2</option>
+              <option>要介護1</option><option>要介護2</option>
+              <option>要介護3</option><option>要介護4</option><option>要介護5</option>
+            </select>
+          </div>
+          <div class="settings-field">
+            <label>デフォルト性別</label>
+            <select id="cfg_gender">
+              <option value="">-- 選択 --</option>
+              <option>男</option><option>女</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- サービス内容テンプレート -->
+      <div class="modal-section">
+        <div class="modal-section-title">📝 サービス内容テンプレート</div>
+        <p style="font-size:12px;color:var(--text-sub);margin-bottom:10px;">よく使うサービス内容を登録しておくと、書類作成時にワンクリックで挿入できます。</p>
+        <div class="tpl-list" id="tplList"></div>
+        <button class="btn-add-small" onclick="addTemplate()">＋ テンプレートを追加</button>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeSettings()">キャンセル</button>
+      <button class="btn-primary" onclick="saveSettings()">💾 保存する</button>
+    </div>
+  </div>
+</div>
+
+<div class="save-toast" id="saveToast">✅ 設定を保存しました</div>
+
+<div class="container">
+
+  <div class="upload-card">
+    <h2>📎 書類・ケアプランのアップロード</h2>
+    <p>作成する書類を選んでから、ケアプランや既存書類（写真・PDF）をアップロードしてください。</p>
+
+    <!-- 書類選択 -->
+    <div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:10px;">① 作成する書類を選択</div>
+    <p class="selector-note">複数選択できます。選んだ書類だけAIが作成します。</p>
+    <div class="doc-selector">
+      <label class="doc-check-label checked" id="lbl-plan" onclick="toggleDoc('plan',this)">
+        <input type="checkbox" id="chk-plan" checked>
+        <span class="check-icon">✓</span>
+        📋 訪問介護計画書
+      </label>
+      <label class="doc-check-label checked" id="lbl-assess" onclick="toggleDoc('assess',this)">
+        <input type="checkbox" id="chk-assess" checked>
+        <span class="check-icon">✓</span>
+        📝 アセスメント
+      </label>
+      <label class="doc-check-label checked" id="lbl-monitor" onclick="toggleDoc('monitor',this)">
+        <input type="checkbox" id="chk-monitor" checked>
+        <span class="check-icon">✓</span>
+        📊 モニタリング
+      </label>
+    </div>
+
+    <!-- ファイルアップロード -->
+    <div style="font-size:13px;font-weight:700;color:var(--primary);margin:18px 0 10px;">② ファイルをアップロード</div>
+    <div class="upload-area" id="uploadArea">
+      <input type="file" id="fileInput" multiple accept="image/*,application/pdf">
+      <div class="upload-icon">📄</div>
+      <p><strong>クリックまたはドラッグ＆ドロップ</strong>でファイルを追加</p>
+      <p style="font-size:12px;margin-top:5px;">写真・PDF対応（複数可）</p>
+    </div>
+    <div class="file-list" id="fileList"></div>
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:20px;">
+      <button class="btn-generate" id="generateBtn" onclick="generateDocs()" disabled>
+        <span>✨</span> <span id="generateBtnLabel">AIで書類を自動作成</span>
+      </button>
+      <div style="font-size:12px;color:var(--text-sub);">
+        ※ファイルなしでも<a href="#" onclick="generateEmpty(event)" style="color:var(--primary-light);">空白の書式で開く</a>
+      </div>
+    </div>
+    <div class="loading-bar" id="mainLoadingBar"><div class="loading-bar-inner"></div></div>
+    <div class="loading-msg" id="mainLoadingMsg" style="display:none;"></div>
+  </div>
+
+  <div class="tabs-container" id="tabsContainer">
+    <div class="tabs-header">
+      <button class="tab-btn active" onclick="showTab('plan')" id="tab-plan">📋 訪問介護計画書</button>
+      <button class="tab-btn" onclick="showTab('assess')" id="tab-assess">📝 アセスメント</button>
+      <button class="tab-btn" onclick="showTab('records')" id="tab-records">📒 訪問記録 <span class="count-badge" id="recordCount">0</span></button>
+      <button class="tab-btn" onclick="showTab('monitor')" id="tab-monitor">📊 モニタリング</button>
+    </div>
+
+    <!-- ===== 訪問介護計画書 ===== -->
+    <div class="tab-panel active" id="panel-plan">
+      <div class="info-banner"><span>ℹ️</span> AIが読み取った内容を入力しています。確認・編集してください。<span class="badge-ai">AI自動入力</span></div>
+      <div class="form-section"><div class="form-section-title">基本情報</div><div class="form-section-body">
+        <div class="form-grid">
+          <div class="form-group"><label>氏名（ふりがな）</label><input type="text" id="p_furigana"></div>
+          <div class="form-group"><label>氏名</label><input type="text" id="p_name"></div>
+          <div class="form-group"><label>性別</label><select id="p_gender"><option>男</option><option>女</option></select></div>
+          <div class="form-group"><label>生年月日</label><input type="text" id="p_birth"></div>
+          <div class="form-group"><label>介護度</label><select id="p_care_level"><option>要支援1</option><option>要支援2</option><option>要介護1</option><option>要介護2</option><option>要介護3</option><option>要介護4</option><option>要介護5</option></select></div>
+          <div class="form-group"><label>事業所名</label><input type="text" id="p_office"></div>
+          <div class="form-group"><label>居宅介護支援事業所</label><input type="text" id="p_cm_office"></div>
+          <div class="form-group"><label>担当ケアマネジャー</label><input type="text" id="p_cm_name"></div>
+          <div class="form-group"><label>作成日</label><input type="text" id="p_date"></div>
+          <div class="form-group"><label>作成者</label><input type="text" id="p_author"></div>
+        </div>
+      </div></div>
+      <div class="form-section"><div class="form-section-title">本人・ご家族の希望</div><div class="form-section-body">
+        <div class="form-grid">
+          <div class="form-group"><label>本人の希望</label><textarea id="p_wish_user"></textarea></div>
+          <div class="form-group"><label>ご家族の希望</label><textarea id="p_wish_family"></textarea></div>
+        </div>
+      </div></div>
+      <div class="form-section"><div class="form-section-title">現状の課題</div><div class="form-section-body"><div class="form-group"><textarea id="p_issues" rows="3"></textarea></div></div></div>
+      <div class="form-section"><div class="form-section-title">短期目標</div><div class="form-section-body"><div class="form-group"><textarea id="p_goal_short" rows="3"></textarea></div></div></div>
+      <div class="form-section"><div class="form-section-title">サービス内容</div><div class="form-section-body">
+        <div id="tplButtons" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+        <div class="form-group"><textarea id="p_service" rows="5"></textarea></div>
+      </div></div>
+      <div class="form-section"><div class="form-section-title">本人・ご家族ができること</div><div class="form-section-body"><div class="form-group"><textarea id="p_self_care" rows="3"></textarea></div></div></div>
+      <div class="actions-bar">
+        <button class="btn-outline" onclick="window.print()">🖨️ 印刷</button>
+        <button class="btn-primary" onclick="syncBasicInfo()">他の書類にも基本情報を反映</button>
+      </div>
+    </div>
+
+    <!-- ===== アセスメント ===== -->
+    <div class="tab-panel" id="panel-assess">
+      <div class="info-banner"><span>ℹ️</span> 各項目を確認・編集してください。<span class="badge-ai">AI自動入力</span></div>
+      <div class="form-section"><div class="form-section-title">基本情報</div><div class="form-section-body">
+        <div class="form-grid">
+          <div class="form-group"><label>氏名</label><input type="text" id="a_name"></div>
+          <div class="form-group"><label>性別</label><select id="a_gender"><option>男</option><option>女</option></select></div>
+          <div class="form-group"><label>生年月日</label><input type="text" id="a_birth"></div>
+          <div class="form-group"><label>被保険者番号</label><input type="text" id="a_ins_no"></div>
+          <div class="form-group"><label>介護度</label><input type="text" id="a_care_level"></div>
+          <div class="form-group"><label>更新日</label><input type="text" id="a_date"></div>
+        </div>
+      </div></div>
+      <div class="form-section"><div class="form-section-title">身体</div><div class="form-section-body"><table class="assess-table"><tr><th style="width:130px;">項目</th><th>状態</th></tr>
+        <tr><td>麻痺</td><td><input type="text" id="a_b1"></td></tr><tr><td>関節の動き</td><td><input type="text" id="a_b2"></td></tr><tr><td>床ずれの有無</td><td><input type="text" id="a_b3"></td></tr><tr><td>視力</td><td><input type="text" id="a_b4"></td></tr><tr><td>聴力</td><td><input type="text" id="a_b5"></td></tr><tr><td>特記</td><td><input type="text" id="a_b6"></td></tr>
+      </table></div></div>
+      <div class="form-section"><div class="form-section-title">動作</div><div class="form-section-body"><table class="assess-table"><tr><th>項目</th><th>状態</th></tr>
+        <tr><td>寝返り</td><td><input type="text" id="a_d1"></td></tr><tr><td>起き上がり</td><td><input type="text" id="a_d2"></td></tr><tr><td>座位保持</td><td><input type="text" id="a_d3"></td></tr><tr><td>立ち上がり</td><td><input type="text" id="a_d4"></td></tr><tr><td>立位保持</td><td><input type="text" id="a_d5"></td></tr><tr><td>片足での立位保持</td><td><input type="text" id="a_d6"></td></tr><tr><td>歩行</td><td><input type="text" id="a_d7"></td></tr><tr><td>移乗</td><td><input type="text" id="a_d8"></td></tr><tr><td>移動</td><td><input type="text" id="a_d9"></td></tr><tr><td>特記</td><td><input type="text" id="a_d10"></td></tr>
+      </table></div></div>
+      <div class="form-section"><div class="form-section-title">食事</div><div class="form-section-body"><table class="assess-table"><tr><th>項目</th><th>状態</th></tr>
+        <tr><td>食事行為</td><td><input type="text" id="a_f1"></td></tr><tr><td>水分摂取</td><td><input type="text" id="a_f2"></td></tr><tr><td>嚥下障害</td><td><input type="text" id="a_f3"></td></tr><tr><td>義歯</td><td><input type="text" id="a_f4"></td></tr><tr><td>特記</td><td><input type="text" id="a_f5"></td></tr>
+      </table></div></div>
+      <div class="form-section"><div class="form-section-title">排泄</div><div class="form-section-body"><table class="assess-table"><tr><th>項目</th><th>状態</th></tr>
+        <tr><td>排泄行為</td><td><input type="text" id="a_h1"></td></tr><tr><td>尿</td><td><input type="text" id="a_h2"></td></tr><tr><td>便</td><td><input type="text" id="a_h3"></td></tr><tr><td>特記</td><td><input type="text" id="a_h4"></td></tr>
+      </table></div></div>
+      <div class="form-section"><div class="form-section-title">整容</div><div class="form-section-body"><table class="assess-table"><tr><th>項目</th><th>状態</th></tr>
+        <tr><td>清潔行為</td><td><input type="text" id="a_s1"></td></tr><tr><td>洗身</td><td><input type="text" id="a_s2"></td></tr><tr><td>洗髪</td><td><input type="text" id="a_s3"></td></tr><tr><td>口腔ケア</td><td><input type="text" id="a_s4"></td></tr><tr><td>洗面行為</td><td><input type="text" id="a_s5"></td></tr><tr><td>整髪</td><td><input type="text" id="a_s6"></td></tr><tr><td>爪切り</td><td><input type="text" id="a_s7"></td></tr><tr><td>更衣（上着・下着）</td><td><input type="text" id="a_s8"></td></tr><tr><td>特記</td><td><input type="text" id="a_s9"></td></tr>
+      </table></div></div>
+      <div class="form-section"><div class="form-section-title">コミュニケーション</div><div class="form-section-body"><table class="assess-table"><tr><th>項目</th><th>状態</th></tr>
+        <tr><td>日常の意思決定</td><td><input type="text" id="a_c1"></td></tr><tr><td>指示への反応</td><td><input type="text" id="a_c2"></td></tr><tr><td>記憶・理解</td><td><input type="text" id="a_c3"></td></tr><tr><td>意思の伝達</td><td><input type="text" id="a_c4"></td></tr><tr><td>特記</td><td><input type="text" id="a_c5"></td></tr>
+      </table></div></div>
+      <div class="form-section"><div class="form-section-title">認知症状</div><div class="form-section-body"><table class="assess-table"><tr><th>項目</th><th>状態</th></tr>
+        <tr><td>妄想・幻覚</td><td><input type="text" id="a_n1"></td></tr><tr><td>感情失禁</td><td><input type="text" id="a_n2"></td></tr><tr><td>昼夜逆転</td><td><input type="text" id="a_n3"></td></tr><tr><td>暴言・暴行</td><td><input type="text" id="a_n4"></td></tr><tr><td>同じ話・不快な音</td><td><input type="text" id="a_n5"></td></tr><tr><td>介護への抵抗</td><td><input type="text" id="a_n6"></td></tr><tr><td>徘徊</td><td><input type="text" id="a_n7"></td></tr><tr><td>帰宅願望</td><td><input type="text" id="a_n8"></td></tr><tr><td>収集</td><td><input type="text" id="a_n9"></td></tr><tr><td>異食行為</td><td><input type="text" id="a_n10"></td></tr><tr><td>不潔行為</td><td><input type="text" id="a_n11"></td></tr><tr><td>その他</td><td><input type="text" id="a_n12"></td></tr><tr><td>特記</td><td><input type="text" id="a_n13"></td></tr>
+      </table></div></div>
+      <div class="form-section"><div class="form-section-title">IADL情報</div><div class="form-section-body"><table class="assess-table"><tr><th>項目</th><th>状態</th></tr>
+        <tr><td>掃除</td><td><input type="text" id="a_i1"></td></tr><tr><td>洗濯</td><td><input type="text" id="a_i2"></td></tr><tr><td>買い物</td><td><input type="text" id="a_i3"></td></tr><tr><td>調理</td><td><input type="text" id="a_i4"></td></tr><tr><td>整理・整頓</td><td><input type="text" id="a_i5"></td></tr><tr><td>通院</td><td><input type="text" id="a_i6"></td></tr><tr><td>ゴミ捨て</td><td><input type="text" id="a_i7"></td></tr><tr><td>金銭管理</td><td><input type="text" id="a_i8"></td></tr><tr><td>電話の使用</td><td><input type="text" id="a_i9"></td></tr><tr><td>特記</td><td><input type="text" id="a_i10"></td></tr>
+      </table></div></div>
+      <div class="form-section"><div class="form-section-title">医療的処置</div><div class="form-section-body"><table class="assess-table"><tr><th>項目</th><th>状態</th></tr>
+        <tr><td>血圧測定</td><td><input type="text" id="a_m1"></td></tr><tr><td>体温測定</td><td><input type="text" id="a_m2"></td></tr><tr><td>留置カテーテル</td><td><input type="text" id="a_m3"></td></tr><tr><td>ストマ管理</td><td><input type="text" id="a_m4"></td></tr><tr><td>尿パックの交換</td><td><input type="text" id="a_m5"></td></tr><tr><td>酸素管理</td><td><input type="text" id="a_m6"></td></tr><tr><td>床ずれの処置</td><td><input type="text" id="a_m7"></td></tr><tr><td>軟膏塗布</td><td><input type="text" id="a_m8"></td></tr><tr><td>爪切り</td><td><input type="text" id="a_m9"></td></tr><tr><td>薬の管理</td><td><input type="text" id="a_m10"></td></tr><tr><td>目薬</td><td><input type="text" id="a_m11"></td></tr><tr><td>特記</td><td><input type="text" id="a_m12"></td></tr>
+      </table></div></div>
+      <div class="form-section"><div class="form-section-title">特記事項</div><div class="form-section-body"><div class="form-group"><textarea id="a_note" rows="4" placeholder="特記事項を入力"></textarea></div></div></div>
+      <div class="actions-bar"><button class="btn-outline" onclick="window.print()">🖨️ 印刷</button></div>
+    </div>
+
+    <!-- ===== 訪問記録 ===== -->
+    <div class="tab-panel" id="panel-records">
+      <div class="info-banner">
+        <span>📒</span> 訪問のたびに記録を追加してください。蓄積した記録をもとにモニタリングをAIが評価します。
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center;">
+        <button class="btn-primary" onclick="addRecordCard()">＋ 記録を手入力で追加</button>
+        <button class="btn-outline" onclick="document.getElementById('recordFileInput').click()">📷 記録の写真・PDFを読み込む</button>
+        <input type="file" id="recordFileInput" multiple accept="image/*,application/pdf" style="display:none;" onchange="importRecordFiles(this)">
+        <span style="font-size:12px;color:var(--text-sub);">記録件数：<strong id="recordCountText">0</strong>件</span>
+      </div>
+      <div class="loading-bar" id="recLoadingBar"><div class="loading-bar-inner"></div></div>
+      <div class="loading-msg" id="recLoadingMsg" style="display:none;"></div>
+      <div class="record-list" id="recordList">
+        <div class="empty-state" id="recordEmpty">
+          <div class="empty-icon">📒</div>
+          <p>まだ記録がありません。<br>「記録を手入力で追加」または写真・PDFを読み込んでください。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== モニタリング ===== -->
+    <div class="tab-panel" id="panel-monitor">
+      <div class="info-banner">
+        <span>📊</span> 「訪問記録」タブで記録を蓄積してから「AIで評価する」を押すと、記録をもとにモニタリングを自動評価します。
+      </div>
+
+      <div style="background:linear-gradient(135deg,#1a4a6e,#2563a0);border-radius:10px;padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:200px;">
+          <div style="color:white;font-weight:700;font-size:15px;margin-bottom:4px;">✨ 訪問記録からAIが評価</div>
+          <div style="color:rgba(255,255,255,0.75);font-size:12px;">目標達成度・状態変化・サービス適否・家族状況・気づきを自動評価します</div>
+        </div>
+        <button class="btn-accent" id="evalBtn" onclick="evaluateMonitoring()">🤖 AIで評価する</button>
+        <div style="color:rgba(255,255,255,0.6);font-size:12px;">対象記録：<strong id="evalRecordCount" style="color:white;">0</strong>件</div>
+      </div>
+      <div class="loading-bar" id="evalLoadingBar"><div class="loading-bar-inner"></div></div>
+      <div class="loading-msg" id="evalLoadingMsg" style="display:none;"></div>
+
+      <div id="evalResult" style="display:none;"></div>
+
+      <div class="form-section"><div class="form-section-title">基本情報</div><div class="form-section-body">
+        <div class="form-grid">
+          <div class="form-group"><label>氏名（ふりがな）</label><input type="text" id="m_furigana"></div>
+          <div class="form-group"><label>氏名</label><input type="text" id="m_name"></div>
+          <div class="form-group"><label>性別</label><select id="m_gender"><option>男</option><option>女</option></select></div>
+          <div class="form-group"><label>生年月日</label><input type="text" id="m_birth"></div>
+          <div class="form-group"><label>介護度</label><input type="text" id="m_care_level"></div>
+          <div class="form-group"><label>事業所名</label><input type="text" id="m_office"></div>
+          <div class="form-group"><label>作成者</label><input type="text" id="m_author"></div>
+          <div class="form-group"><label>モニタリング期間</label><input type="text" id="m_period" placeholder="例：令和6年4月〜9月"></div>
+        </div>
+      </div></div>
+
+      <div class="form-section"><div class="form-section-title">短期目標・モニタリング評価</div><div class="form-section-body">
+        <table class="monitor-table">
+          <thead><tr>
+            <th style="width:200px;">短期目標</th>
+            <th style="width:80px;">達成度</th>
+            <th style="width:200px;">モニタリング内容</th>
+            <th style="width:50px;">月</th>
+            <th style="width:70px;">身体状態</th>
+            <th style="width:70px;">メンタル</th>
+            <th style="width:100px;">家族状況等</th>
+            <th style="width:80px;">記載日</th>
+          </tr></thead>
+          <tbody id="monitorTbody"></tbody>
+        </table>
+        <button onclick="addMonitorRow()" style="margin-top:12px;font-size:13px;padding:6px 16px;border-radius:6px;border:1.5px solid var(--primary);background:white;color:var(--primary);cursor:pointer;font-weight:700;">＋ 行を追加</button>
+      </div></div>
+
+      <div class="form-section"><div class="form-section-title">ヘルパーの気づき・特記事項</div><div class="form-section-body">
+        <div class="form-group"><textarea id="m_note" rows="4" placeholder="AIが評価した気づきや特記事項が自動入力されます。手動でも編集できます。"></textarea></div>
+      </div></div>
+
+      <div class="form-section"><div class="form-section-title">サービス継続・目標変更の判断</div><div class="form-section-body">
+        <div class="form-grid">
+          <div class="form-group"><label>サービス全般</label><select id="m_service_change"><option>継続</option><option>変更</option><option>終了</option><option>満足</option><option>不満足</option></select></div>
+          <div class="form-group"><label>短期目標の変更</label><select id="m_goal_change"><option>継続</option><option>変更</option><option>終了</option><option>達成</option></select></div>
+          <div class="form-group form-full"><label>理由・ケアマネへの申し送り</label><textarea id="m_change_reason" rows="2" placeholder="変更・終了の理由、ケアマネへの申し送り事項など"></textarea></div>
+        </div>
+      </div></div>
+
+      <div class="actions-bar"><button class="btn-outline" onclick="window.print()">🖨️ 印刷</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let uploadedFiles = [];
+let visitRecords = [];
+let recIdSeed = 0;
+
+// ===== FILE UPLOAD =====
+const fileInput   = document.getElementById('fileInput');
+const generateBtn = document.getElementById('generateBtn');
+const uploadArea  = document.getElementById('uploadArea');
+
+fileInput.addEventListener('change', e => Array.from(e.target.files).forEach(addFile));
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+uploadArea.addEventListener('drop', e => { e.preventDefault(); uploadArea.classList.remove('dragover'); Array.from(e.dataTransfer.files).forEach(addFile); });
+
+function addFile(f) {
+  if (uploadedFiles.find(x => x.name === f.name)) return;
+  uploadedFiles.push(f);
+  renderFileList();
+  updateGenerateBtn();
+}
+function removeFile(name) {
+  uploadedFiles = uploadedFiles.filter(f => f.name !== name);
+  renderFileList();
+  updateGenerateBtn();
+}
+function renderFileList() {
+  document.getElementById('fileList').innerHTML = uploadedFiles.map(f =>
+    `<div class="file-tag">📄 ${f.name}<button onclick="removeFile('${f.name}')">×</button></div>`
+  ).join('');
+}
+
+// ===== DOC SELECTOR =====
+function toggleDoc(name, label) {
+  const chk = document.getElementById('chk-' + name);
+  chk.checked = !chk.checked;
+  label.classList.toggle('checked', chk.checked);
+  label.querySelector('.check-icon').textContent = chk.checked ? '✓' : '';
+  updateGenerateBtn();
+}
+
+function getSelectedDocs() {
+  return ['plan','assess','monitor'].filter(d => document.getElementById('chk-' + d)?.checked);
+}
+
+function updateGenerateBtn() {
+  const selected = getSelectedDocs();
+  const hasFiles = uploadedFiles.length > 0;
+  generateBtn.disabled = !hasFiles || selected.length === 0;
+  const names = { plan:'訪問介護計画書', assess:'アセスメント', monitor:'モニタリング' };
+  const label = selected.length === 3 ? 'AIで書類を自動作成' :
+                selected.length === 0 ? '書類を選択してください' :
+                selected.map(d => names[d]).join('・') + 'を作成';
+  document.getElementById('generateBtnLabel').textContent = label;
+}
+
+// ===== TABS =====
+function showTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+}
+
+function applyTabVisibility(selected) {
+  // 訪問記録は常に表示、選択した書類のタブだけ表示
+  ['plan','assess','monitor'].forEach(d => {
+    const tab = document.getElementById('tab-' + d);
+    if (tab) tab.style.display = selected.includes(d) ? '' : 'none';
+  });
+  // 最初に表示すべきタブを選ぶ
+  const first = selected[0] || 'records';
+  showTab(first);
+}
+
+// ===== GENERATE FROM UPLOADED FILES =====
+async function generateDocs() {
+  if (!uploadedFiles.length) return;
+  const selected = getSelectedDocs();
+  if (!selected.length) { alert('作成する書類を1つ以上選択してください。'); return; }
+
+  generateBtn.disabled = true;
+  startLoading('mainLoadingBar','mainLoadingMsg',['📄 ファイルを読み込んでいます…','🔍 AIが情報を解析しています…','✍️ 各書類に情報を入力しています…','✅ 完了まであと少しです…']);
+  try {
+    const parts = await buildFileParts(uploadedFiles);
+    parts.push({ type:'text', text: extractPrompt(selected) });
+    const data = await callClaude(parts);
+    const parsed = JSON.parse(cleanJSON(data.content.map(c=>c.text||'').join('')));
+    fillForms(parsed, selected);
+    stopLoading('mainLoadingBar','mainLoadingMsg','✅ 書類の作成が完了しました！');
+    document.getElementById('tabsContainer').classList.add('visible');
+    applyTabVisibility(selected);
+    document.getElementById('tabsContainer').scrollIntoView({behavior:'smooth',block:'start'});
+  } catch(e) {
+    console.error(e);
+    stopLoading('mainLoadingBar','mainLoadingMsg','⚠️ エラーが発生しました。もう一度お試しください。');
+  } finally {
+    generateBtn.disabled = false;
+  }
+}
+function generateEmpty(e) {
+  e.preventDefault();
+  const selected = getSelectedDocs();
+  document.getElementById('tabsContainer').classList.add('visible');
+  applyTabVisibility(selected.length ? selected : ['plan','assess','monitor']);
+  document.getElementById('tabsContainer').scrollIntoView({behavior:'smooth'});
+}
+
+// ===== VISIT RECORDS =====
+
+// ユーザー別データキー
+function userDataKey(suffix) {
+  return `homehelp_data_${currentUser?.id || 'shared'}_${suffix}`;
+}
+
+// 訪問記録をlocalStorageに保存
+function saveVisitRecords() {
+  try { localStorage.setItem(userDataKey('records'), JSON.stringify(visitRecords)); } catch(e) {}
+}
+
+// 訪問記録をlocalStorageから読み込む
+function loadVisitRecords() {
+  try {
+    const saved = localStorage.getItem(userDataKey('records'));
+    if (saved) {
+      visitRecords = JSON.parse(saved);
+      recIdSeed = visitRecords.reduce((max, r) => Math.max(max, r.id||0), 0);
+    } else {
+      visitRecords = [];
+    }
+  } catch(e) { visitRecords = []; }
+  renderRecords();
+  updateCounts();
+}
+
+function addRecordCard(data={}) {
+  const id = ++recIdSeed;
+  const today = new Date().toISOString().slice(0,10);
+  visitRecords.push({ id, date:data.date||today, service:data.service||'', physical:data.physical||'', mental:data.mental||'', family:data.family||'', note:data.note||'' });
+  renderRecords();
+  updateCounts();
+  saveVisitRecords();
+}
+function removeRecord(id) {
+  visitRecords = visitRecords.filter(r => r.id !== id);
+  renderRecords();
+  updateCounts();
+  saveVisitRecords();
+}
+function updateRec(id, field, val) {
+  const r = visitRecords.find(r => r.id===id);
+  if (r) { r[field] = val; saveVisitRecords(); }
+}
+function renderRecords() {
+  const list = document.getElementById('recordList');
+  const empty = document.getElementById('recordEmpty');
+  if (!visitRecords.length) { list.innerHTML=''; list.appendChild(empty); empty.style.display='block'; return; }
+  empty.style.display='none';
+  list.innerHTML = visitRecords.map(r => `
+    <div class="record-card">
+      <button class="record-remove" onclick="removeRecord(${r.id})">×</button>
+      <div class="record-card-header"><span class="record-date-label">📅 ${r.date}</span></div>
+      <div class="record-fields">
+        <div class="record-field"><label>訪問日</label><input type="date" value="${r.date}" onchange="updateRec(${r.id},'date',this.value);this.closest('.record-card').querySelector('.record-date-label').textContent='📅 '+this.value"></div>
+        <div class="record-field"><label>提供サービス内容</label><input type="text" value="${esc(r.service)}" placeholder="例：食事準備、移動介助、口腔ケア" onchange="updateRec(${r.id},'service',this.value)"></div>
+        <div class="record-field"><label>身体の状態</label><textarea rows="2" placeholder="例：バイタル安定。歩行介助で移動できた。" onchange="updateRec(${r.id},'physical',this.value)">${esc(r.physical)}</textarea></div>
+        <div class="record-field"><label>メンタル・意欲の状態</label><textarea rows="2" placeholder="例：表情明るく会話もできた。" onchange="updateRec(${r.id},'mental',this.value)">${esc(r.mental)}</textarea></div>
+        <div class="record-field"><label>家族の状況</label><textarea rows="2" placeholder="例：妻が体調不良で食事準備を全介助。" onchange="updateRec(${r.id},'family',this.value)">${esc(r.family)}</textarea></div>
+        <div class="record-field"><label>ヘルパーの気づき・特記事項</label><textarea rows="2" placeholder="例：右膝の痛みを訴えていた。要観察。" onchange="updateRec(${r.id},'note',this.value)">${esc(r.note)}</textarea></div>
+      </div>
+    </div>
+  `).join('');
+  list.appendChild(document.getElementById('recordEmpty'));
+}
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function updateCounts() {
+  const n = visitRecords.length;
+  document.getElementById('recordCount').textContent = n;
+  document.getElementById('recordCountText').textContent = n;
+  document.getElementById('evalRecordCount').textContent = n;
+}
+
+// 記録ファイル読み込み
+async function importRecordFiles(input) {
+  const files = Array.from(input.files);
+  if (!files.length) return;
+  startLoading('recLoadingBar','recLoadingMsg',['📷 記録を読み込んでいます…','🔍 AIが内容を解析しています…','✍️ 記録として追加しています…']);
+  for (const file of files) {
+    try {
+      const parts = await buildFileParts([file]);
+      parts.push({ type:'text', text:`この訪問介護記録から情報を読み取り、以下のJSON形式のみで返してください。\n{"date":"YYYY-MM-DD","service":"サービス内容","physical":"身体状態","mental":"メンタル・意欲","family":"家族の状況","note":"ヘルパーの気づき・特記事項"}` });
+      const data = await callClaude(parts);
+      const parsed = JSON.parse(cleanJSON(data.content.map(c=>c.text||'').join('')));
+      addRecordCard(parsed);
+    } catch(e) { console.error(e); }
+  }
+  stopLoading('recLoadingBar','recLoadingMsg',`✅ ${files.length}件の記録を追加しました！`);
+  input.value = '';
+}
+
+// ===== MONITORING EVALUATION =====
+async function evaluateMonitoring() {
+  if (!visitRecords.length) { alert('訪問記録がありません。\n「訪問記録」タブで記録を追加してから評価してください。'); return; }
+  const btn = document.getElementById('evalBtn');
+  btn.disabled = true;
+  startLoading('evalLoadingBar','evalLoadingMsg',['📊 訪問記録を集計しています…','🔍 AIが記録を分析しています…','📝 モニタリング評価を作成しています…','✅ 完了まであと少しです…']);
+  try {
+    const goals   = document.getElementById('p_goal_short').value || '（目標未設定）';
+    const service = document.getElementById('p_service').value   || '（サービス内容未入力）';
+    const recText = visitRecords.map((r,i) => `【記録${i+1}】${r.date}\n・サービス：${r.service}\n・身体：${r.physical}\n・メンタル：${r.mental}\n・家族：${r.family}\n・気づき：${r.note}`).join('\n\n');
+
+    const prompt = `訪問介護の短期目標・サービス内容と${visitRecords.length}件の訪問記録をもとにモニタリング評価を行い、JSONのみで返してください。
+
+【短期目標】\n${goals}
+【サービス内容】\n${service}
+【訪問記録】\n${recText}
+
+{"overall":"総合評価（3〜5文）","goal_achievement":"目標達成度の評価（具体的根拠含む）","achievement_level":"達成 or 一部達成 or 未達成","physical_change":"身体・健康状態の変化","mental_change":"メンタル・意欲の変化","service_appropriateness":"サービス内容の適否","family_situation":"家族の状況と課題","helper_findings":"ヘルパーの気づきや特記事項","monitor_rows":[{"goal":"短期目標","achievement":"達成度","content":"モニタリング内容","month":"記録期間"}],"service_judge":"継続 or 変更 or 終了","goal_judge":"継続 or 変更 or 達成"}`;
+
+    const data = await callClaude([{type:'text',text:prompt}]);
+    const result = JSON.parse(cleanJSON(data.content.map(c=>c.text||'').join('')));
+    showEvalResult(result);
+    if (result.monitor_rows?.length) {
+      document.getElementById('monitorTbody').innerHTML='';
+      result.monitor_rows.forEach(r => addMonitorRow(r));
+    }
+    if (result.helper_findings) document.getElementById('m_note').value = result.helper_findings;
+    if (result.service_judge) document.getElementById('m_service_change').value = result.service_judge;
+    if (result.goal_judge)    document.getElementById('m_goal_change').value    = result.goal_judge;
+    stopLoading('evalLoadingBar','evalLoadingMsg','✅ モニタリング評価が完了しました！');
+  } catch(e) {
+    console.error(e);
+    stopLoading('evalLoadingBar','evalLoadingMsg','⚠️ エラーが発生しました。');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function showEvalResult(r) {
+  const achClass = r.achievement_level==='達成' ? 'ach-good' : r.achievement_level==='一部達成' ? 'ach-partial' : 'ach-poor';
+  document.getElementById('evalResult').style.display='block';
+  document.getElementById('evalResult').innerHTML=`
+    <div class="eval-result">
+      <h3>✅ AI評価結果 <span class="achievement-badge ${achClass}">${r.achievement_level||''}</span></h3>
+      <div class="eval-grid">
+        <div class="eval-section eval-full"><div class="eval-section-title">📊 総合評価</div><p>${r.overall||''}</p></div>
+        <div class="eval-section"><div class="eval-section-title">🎯 目標達成度</div><p>${r.goal_achievement||''}</p></div>
+        <div class="eval-section"><div class="eval-section-title">🔧 サービス内容の適否</div><p>${r.service_appropriateness||''}</p></div>
+        <div class="eval-section"><div class="eval-section-title">🏥 身体・健康状態の変化</div><p>${r.physical_change||''}</p></div>
+        <div class="eval-section"><div class="eval-section-title">💭 メンタル・意欲の変化</div><p>${r.mental_change||''}</p></div>
+        <div class="eval-section"><div class="eval-section-title">👨‍👩‍👧 家族の状況</div><p>${r.family_situation||''}</p></div>
+        <div class="eval-section"><div class="eval-section-title">👁️ ヘルパーの気づき・特記事項</div><p>${r.helper_findings||''}</p></div>
+      </div>
+    </div>`;
+}
+
+// ===== MONITOR TABLE =====
+function addMonitorRow(d={}) {
+  const tbody = document.getElementById('monitorTbody');
+  const tr = document.createElement('tr');
+  const achOpts = ['達成','一部達成','概ね達成','未達成'].map(o=>`<option ${(d.achievement||'')=== o?'selected':''}>${o}</option>`).join('');
+  const stOpts  = ['改善','維持','悪化','変動'].map(o=>`<option>${o}</option>`).join('');
+  tr.innerHTML=`
+    <td><input type="text" value="${esc(d.goal||'')}" placeholder="短期目標"></td>
+    <td><select>${achOpts}</select></td>
+    <td><input type="text" value="${esc(d.content||'')}" placeholder="モニタリング内容"></td>
+    <td><input type="text" value="${esc(d.month||'')}" placeholder="月" style="width:40px;"></td>
+    <td><select>${stOpts}</select></td>
+    <td><select>${stOpts}</select></td>
+    <td><input type="text" placeholder="家族状況等"></td>
+    <td><input type="text" placeholder="記載日"></td>`;
+  tbody.appendChild(tr);
+}
+
+// ===== HELPERS =====
+function fileToBase64(file) {
+  return new Promise((res,rej) => { const r=new FileReader(); r.onload=()=>res(r.result.split(',')[1]); r.onerror=()=>rej(new Error('Read failed')); r.readAsDataURL(file); });
+}
+async function buildFileParts(files) {
+  const parts=[];
+  for (const f of files) {
+    const b64 = await fileToBase64(f);
+    if (f.type==='application/pdf') parts.push({type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}});
+    else parts.push({type:'image',source:{type:'base64',media_type:f.type||'image/jpeg',data:b64}});
+  }
+  return parts;
+}
+async function callClaude(content) {
+  const res = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:4000,messages:[{role:'user',content}]})});
+  return await res.json();
+}
+function cleanJSON(t){ return t.replace(/```json\s*/g,'').replace(/```\s*/g,'').trim(); }
+
+const loadingTimers = {};
+function startLoading(barId, msgId, msgs) {
+  document.getElementById(barId).classList.add('active');
+  const el = document.getElementById(msgId); el.style.display='block'; let i=0; el.textContent=msgs[i];
+  loadingTimers[barId] = setInterval(()=>{ i=(i+1)%msgs.length; el.textContent=msgs[i]; }, 2200);
+}
+function stopLoading(barId, msgId, finalMsg) {
+  clearInterval(loadingTimers[barId]);
+  document.getElementById(barId).classList.remove('active');
+  const el = document.getElementById(msgId); el.textContent=finalMsg;
+  setTimeout(()=>{ el.style.display='none'; }, 3000);
+}
+
+function extractPrompt(selected) {
+  // 選択された書類に必要なフィールドだけ含むプロンプトを生成
+  const always = `"name":"氏名","furigana":"ふりがな","gender":"男 or 女","birth":"生年月日","care_level":"介護度","ins_no":"被保険者番号","office":"事業所名","date":"作成日"`;
+  const planFields = `,"cm_office":"居宅介護支援事業所名","cm_name":"担当ケアマネジャー名","wish_user":"本人の希望","wish_family":"家族の希望","issues":"現状の課題","goal_short":"短期目標","service":"サービス内容","self_care":"本人・家族ができること"`;
+  const assessFields = `,"assess_body":{"麻痺":"","関節の動き":"","床ずれの有無":"","視力":"","聴力":"","特記":""},"assess_motion":{"寝返り":"","起き上がり":"","座位保持":"","立ち上がり":"","立位保持":"","片足での立位保持":"","歩行":"","移乗":"","移動":"","特記":""},"assess_food":{"食事行為":"","水分摂取":"","嚥下障害":"","義歯":"","特記":""},"assess_toilet":{"排泄行為":"","尿":"","便":"","特記":""},"assess_grooming":{"清潔行為":"","洗身":"","洗髪":"","口腔ケア":"","洗面行為":"","整髪":"","爪切り":"","更衣（上着・下着）":"","特記":""},"assess_comm":{"日常の意思決定":"","指示への反応":"","記憶・理解":"","意思の伝達":"","特記":""},"assess_dementia":{"妄想・幻覚":"","感情失禁":"","昼夜逆転":"","暴言・暴行":"","同じ話・不快な音":"","介護への抵抗":"","徘徊":"","帰宅願望":"","収集":"","異食行為":"","不潔行為":"","その他":"","特記":""},"assess_iadl":{"掃除":"","洗濯":"","買い物":"","調理":"","整理・整頓":"","通院":"","ゴミ捨て":"","金銭管理":"","電話の使用":"","特記":""},"assess_medical":{"血圧測定":"","体温測定":"","留置カテーテル":"","ストマ管理":"","尿パックの交換":"","酸素管理":"","床ずれの処置":"","軟膏塗布":"","爪切り":"","薬の管理":"","目薬":"","特記":""},"assess_note":""`;
+
+  let fields = '{' + always;
+  if (selected.includes('plan'))    fields += planFields;
+  if (selected.includes('assess'))  fields += assessFields;
+  fields += '}';
+
+  const docNames = selected.map(d => ({'plan':'訪問介護計画書','assess':'アセスメント','monitor':'モニタリング'}[d])).join('・');
+  return `これらの書類（ケアプランや訪問介護関連書類）から情報を読み取り、${docNames}の作成に必要な情報をJSON形式のみで返してください。説明文・コードブロック不要。\n${fields}`;
+}
+
+function fillForms(d, selected) {
+  const s=(id,v)=>{ const e=document.getElementById(id); if(e&&v!=null) e.value=v; };
+  // 基本情報は常に
+  if (selected.includes('plan')) {
+    s('p_furigana',d.furigana);s('p_name',d.name);s('p_gender',d.gender);s('p_birth',d.birth);s('p_care_level',d.care_level);
+    s('p_office',d.office);s('p_cm_office',d.cm_office);s('p_cm_name',d.cm_name);s('p_date',d.date);
+    s('p_wish_user',d.wish_user);s('p_wish_family',d.wish_family);s('p_issues',d.issues);s('p_goal_short',d.goal_short);s('p_service',d.service);s('p_self_care',d.self_care);
+  }
+  if (selected.includes('assess')) {
+    s('a_name',d.name);s('a_gender',d.gender);s('a_birth',d.birth);s('a_ins_no',d.ins_no);s('a_care_level',d.care_level);s('a_date',d.date);
+    const fill=(pairs,obj)=>{ if(!obj) return; pairs.forEach(([id,k])=>{ if(obj[k]!=null){ const e=document.getElementById(id); if(e) e.value=obj[k]; } }); };
+    fill([['a_b1','麻痺'],['a_b2','関節の動き'],['a_b3','床ずれの有無'],['a_b4','視力'],['a_b5','聴力'],['a_b6','特記']],d.assess_body);
+    fill([['a_d1','寝返り'],['a_d2','起き上がり'],['a_d3','座位保持'],['a_d4','立ち上がり'],['a_d5','立位保持'],['a_d6','片足での立位保持'],['a_d7','歩行'],['a_d8','移乗'],['a_d9','移動'],['a_d10','特記']],d.assess_motion);
+    fill([['a_f1','食事行為'],['a_f2','水分摂取'],['a_f3','嚥下障害'],['a_f4','義歯'],['a_f5','特記']],d.assess_food);
+    fill([['a_h1','排泄行為'],['a_h2','尿'],['a_h3','便'],['a_h4','特記']],d.assess_toilet);
+    fill([['a_s1','清潔行為'],['a_s2','洗身'],['a_s3','洗髪'],['a_s4','口腔ケア'],['a_s5','洗面行為'],['a_s6','整髪'],['a_s7','爪切り'],['a_s8','更衣（上着・下着）'],['a_s9','特記']],d.assess_grooming);
+    fill([['a_c1','日常の意思決定'],['a_c2','指示への反応'],['a_c3','記憶・理解'],['a_c4','意思の伝達'],['a_c5','特記']],d.assess_comm);
+    fill([['a_n1','妄想・幻覚'],['a_n2','感情失禁'],['a_n3','昼夜逆転'],['a_n4','暴言・暴行'],['a_n5','同じ話・不快な音'],['a_n6','介護への抵抗'],['a_n7','徘徊'],['a_n8','帰宅願望'],['a_n9','収集'],['a_n10','異食行為'],['a_n11','不潔行為'],['a_n12','その他'],['a_n13','特記']],d.assess_dementia);
+    fill([['a_i1','掃除'],['a_i2','洗濯'],['a_i3','買い物'],['a_i4','調理'],['a_i5','整理・整頓'],['a_i6','通院'],['a_i7','ゴミ捨て'],['a_i8','金銭管理'],['a_i9','電話の使用'],['a_i10','特記']],d.assess_iadl);
+    fill([['a_m1','血圧測定'],['a_m2','体温測定'],['a_m3','留置カテーテル'],['a_m4','ストマ管理'],['a_m5','尿パックの交換'],['a_m6','酸素管理'],['a_m7','床ずれの処置'],['a_m8','軟膏塗布'],['a_m9','爪切り'],['a_m10','薬の管理'],['a_m11','目薬'],['a_m12','特記']],d.assess_medical);
+    s('a_note',d.assess_note);
+  }
+  if (selected.includes('monitor')) {
+    s('m_furigana',d.furigana);s('m_name',d.name);s('m_gender',d.gender);s('m_birth',d.birth);s('m_care_level',d.care_level);s('m_office',d.office);
+  }
+}
+
+function syncBasicInfo() {
+  const g=id=>document.getElementById(id)?.value||'';
+  const s=(id,v)=>{ const e=document.getElementById(id); if(e) e.value=v; };
+  const [name,furi,birth,care,office]=[g('p_name'),g('p_furigana'),g('p_birth'),g('p_care_level'),g('p_office')];
+  s('a_name',name);s('a_birth',birth);s('a_care_level',care);
+  s('m_name',name);s('m_furigana',furi);s('m_birth',birth);s('m_care_level',care);s('m_office',office);
+  alert('基本情報をアセスメント・モニタリングにも反映しました。');
+}
+
+// ===== SETTINGS =====
+const STORAGE_KEY = 'homehelp_settings';
+
+let settings = {
+  staff: [],          // [{name, isDefault}]
+  office: '',
+  cm_office: '',
+  tel: '', fax: '', address: '',
+  care_level: '',
+  gender: '',
+  templates: []       // [{name, content}]
+};
+
+function loadSettings() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) settings = Object.assign(settings, JSON.parse(saved));
+  } catch(e) {}
+  applySettingsToForms();
+  renderTplButtons();
+}
+
+function applySettingsToForms() {
+  const s=(id,v)=>{ const e=document.getElementById(id); if(e&&v) e.value=v; };
+  s('p_office', settings.office);
+  s('p_cm_office', settings.cm_office);
+  s('a_date', '');
+  s('m_office', settings.office);
+  // デフォルト作成者
+  const def = settings.staff.find(s=>s.isDefault);
+  if (def) { s('p_author', def.name); s('m_author', def.name); }
+}
+
+// ===== PASSWORD AUTH =====
+const PW_KEY = 'homehelp_pw';
+const DEFAULT_PW = '1234';
+
+function getSavedPw() {
+  return localStorage.getItem(PW_KEY) || DEFAULT_PW;
+}
+
+// ログイン画面からの設定PW リセット（管理者認証で）
+function resetSettingsPw() {
+  const adminId = (document.getElementById('resetAdminId')?.value || '').trim();
+  const adminPw = document.getElementById('resetAdminPw')?.value || '';
+  const msgEl   = document.getElementById('resetMsg');
+
+  const accounts = getAccounts();
+  const admin = accounts.find(a => a.id === adminId && a.pw === adminPw && a.role === 'admin');
+
+  if (!admin) {
+    msgEl.style.display = 'block';
+    msgEl.style.background = '#fdecea';
+    msgEl.style.color = '#c0392b';
+    msgEl.textContent = '❌ 管理者のID・PWが正しくありません';
+    return;
+  }
+  localStorage.setItem(PW_KEY, '1234');
+  msgEl.style.display = 'block';
+  msgEl.style.background = '#e8f4e8';
+  msgEl.style.color = '#2e8b57';
+  msgEl.textContent = '✅ 設定パスワードを「1234」にリセットしました！';
+  document.getElementById('resetAdminId').value = '';
+  document.getElementById('resetAdminPw').value = '';
+}
+
+function openSettings() {
+  // PW入力モーダルを先に表示
+  document.getElementById('pwInput').value = '';
+  document.getElementById('pwError').style.display = 'none';
+  document.getElementById('pwModal').classList.add('open');
+  setTimeout(() => document.getElementById('pwInput').focus(), 100);
+}
+
+function closePwModal() {
+  document.getElementById('pwModal').classList.remove('open');
+}
+
+function checkPw() {
+  const input = document.getElementById('pwInput').value;
+  if (input === getSavedPw()) {
+    closePwModal();
+    try {
+      openSettingsModal();
+    } catch(e) {
+      console.error('設定モーダル表示エラー:', e);
+      // フォールバック：直接モーダルを開く
+      document.getElementById('settingsModal').classList.add('open');
+    }
+  } else {
+    document.getElementById('pwError').style.display = 'block';
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwInput').focus();
+  }
+}
+
+function changePw() {
+  const old  = document.getElementById('pwOld').value;
+  const new1 = document.getElementById('pwNew1').value;
+  const new2 = document.getElementById('pwNew2').value;
+  const msg  = document.getElementById('pwChangeMsg');
+  msg.style.display = 'block';
+  if (old !== getSavedPw()) { msg.style.color='#c0392b'; msg.textContent='❌ 現在のパスワードが違います'; return; }
+  if (!new1) { msg.style.color='#c0392b'; msg.textContent='❌ 新しいパスワードを入力してください'; return; }
+  if (new1 !== new2) { msg.style.color='#c0392b'; msg.textContent='❌ 新しいパスワードが一致しません'; return; }
+  localStorage.setItem(PW_KEY, new1);
+  msg.style.color = '#2e8b57';
+  msg.textContent = '✅ パスワードを変更しました';
+  document.getElementById('pwOld').value = '';
+  document.getElementById('pwNew1').value = '';
+  document.getElementById('pwNew2').value = '';
+}
+
+function openSettingsModal() {
+  document.getElementById('cfg_office').value    = settings.office    || '';
+  document.getElementById('cfg_cm_office').value = settings.cm_office || '';
+  document.getElementById('cfg_tel').value        = settings.tel       || '';
+  document.getElementById('cfg_fax').value        = settings.fax       || '';
+  document.getElementById('cfg_address').value    = settings.address   || '';
+  document.getElementById('cfg_care_level').value = settings.care_level|| '';
+  document.getElementById('cfg_gender').value     = settings.gender    || '';
+  renderStaffList();
+  renderTplList();
+  updateStaffSelect();
+  document.getElementById('settingsModal').classList.add('open');
+  // 管理者のみアカウント管理セクションを表示
+  if (currentUser?.role === 'admin') renderAccountSection();
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('open');
+}
+
+function saveSettings() {
+  // staff
+  settings.staff = Array.from(document.querySelectorAll('.staff-name-input')).map((inp, i) => ({
+    name: inp.value.trim(),
+    isDefault: document.querySelectorAll('.staff-default-btn')[i]?.classList.contains('active')
+  })).filter(s => s.name);
+  // office
+  settings.office    = document.getElementById('cfg_office').value.trim();
+  settings.cm_office = document.getElementById('cfg_cm_office').value.trim();
+  settings.tel       = document.getElementById('cfg_tel').value.trim();
+  settings.fax       = document.getElementById('cfg_fax').value.trim();
+  settings.address   = document.getElementById('cfg_address').value.trim();
+  settings.care_level= document.getElementById('cfg_care_level').value;
+  settings.gender    = document.getElementById('cfg_gender').value;
+  // templates
+  const nameInputs = document.querySelectorAll('.tpl-name-input');
+  const bodyInputs = document.querySelectorAll('.tpl-body-input');
+  settings.templates = Array.from(nameInputs).map((inp,i) => ({
+    name: inp.value.trim(),
+    content: bodyInputs[i]?.value.trim() || ''
+  })).filter(t => t.name);
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  applySettingsToForms();
+  updateStaffSelect();
+  renderTplButtons();
+  closeSettings();
+  showToast();
+}
+
+function showToast() {
+  const t = document.getElementById('saveToast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// --- Staff ---
+function renderStaffList() {
+  const list = document.getElementById('staffList');
+  if (!settings.staff.length) { list.innerHTML = '<div style="font-size:13px;color:var(--text-sub);padding:4px 0;">まだ登録されていません</div>'; return; }
+  list.innerHTML = settings.staff.map((s, i) => `
+    <div class="staff-item">
+      <input type="text" class="staff-name-input" value="${esc(s.name)}" placeholder="氏名を入力">
+      <button class="staff-default-btn staff-default ${s.isDefault?'active':''}" onclick="setDefault(${i})" title="デフォルトに設定">
+        ${s.isDefault ? '✓ デフォルト' : 'デフォルトに設定'}
+      </button>
+      <button class="staff-remove" onclick="removeStaff(${i})">×</button>
+    </div>
+  `).join('');
+}
+
+function addStaff() {
+  settings.staff.push({ name: '', isDefault: settings.staff.length === 0 });
+  renderStaffList();
+}
+
+function removeStaff(i) {
+  settings.staff.splice(i, 1);
+  renderStaffList();
+}
+
+function setDefault(i) {
+  // 現在のinput値を先に拾う
+  const inputs = document.querySelectorAll('.staff-name-input');
+  settings.staff.forEach((s, j) => { s.name = inputs[j]?.value.trim() || s.name; s.isDefault = (j === i); });
+  renderStaffList();
+}
+
+function updateStaffSelect() {
+  const sel = document.getElementById('staffSelect');
+  sel.innerHTML = '<option value="">-- 作成者を選択 --</option>' +
+    settings.staff.map(s => `<option value="${esc(s.name)}" ${s.isDefault?'selected':''}>${esc(s.name)}</option>`).join('');
+}
+
+function applyStaff(name) {
+  if (!name) return;
+  const s=(id,v)=>{ const e=document.getElementById(id); if(e) e.value=v; };
+  s('p_author', name); s('m_author', name);
+}
+
+// --- Templates ---
+function renderTplList() {
+  const list = document.getElementById('tplList');
+  if (!settings.templates.length) { list.innerHTML = '<div style="font-size:13px;color:var(--text-sub);padding:4px 0;">まだ登録されていません</div>'; return; }
+  list.innerHTML = settings.templates.map((t, i) => `
+    <div class="tpl-item">
+      <div class="tpl-item-header">
+        <input type="text" class="tpl-name-input" value="${esc(t.name)}" placeholder="テンプレート名">
+        <button class="tpl-remove" onclick="removeTpl(${i})">×</button>
+      </div>
+      <textarea class="tpl-body-input" rows="3" placeholder="サービス内容を入力">${esc(t.content)}</textarea>
+    </div>
+  `).join('');
+}
+
+function addTemplate() {
+  settings.templates.push({ name: '', content: '' });
+  renderTplList();
+}
+
+function removeTpl(i) {
+  settings.templates.splice(i, 1);
+  renderTplList();
+}
+
+function renderTplButtons() {
+  const area = document.getElementById('tplButtons');
+  if (!area) return;
+  if (!settings.templates.length) { area.innerHTML = ''; return; }
+  area.innerHTML = settings.templates.filter(t=>t.name).map(t =>
+    `<button onclick="insertTemplate('${esc(t.name)}')" style="font-size:11px;padding:4px 12px;border-radius:20px;border:1.5px solid var(--primary);background:white;color:var(--primary);cursor:pointer;font-weight:700;white-space:nowrap;" title="${esc(t.content)}">📋 ${esc(t.name)}</button>`
+  ).join('');
+}
+
+function insertTemplate(name) {
+  const tpl = settings.templates.find(t => t.name === name);
+  if (!tpl) return;
+  const ta = document.getElementById('p_service');
+  if (!ta) return;
+  ta.value = (ta.value ? ta.value + '\n' : '') + tpl.content;
+  ta.focus();
+}
+
+// ===== ユーザー別フォームデータ 保存・読み込み =====
+const FORM_IDS = [
+  'p_furigana','p_name','p_gender','p_birth','p_care_level','p_office','p_cm_office','p_cm_name','p_date','p_author',
+  'p_wish_user','p_wish_family','p_issues','p_goal_short','p_service','p_self_care',
+  'a_name','a_gender','a_birth','a_ins_no','a_care_level','a_date',
+  'a_b1','a_b2','a_b3','a_b4','a_b5','a_b6',
+  'a_d1','a_d2','a_d3','a_d4','a_d5','a_d6','a_d7','a_d8','a_d9','a_d10',
+  'a_f1','a_f2','a_f3','a_f4','a_f5',
+  'a_h1','a_h2','a_h3','a_h4',
+  'a_s1','a_s2','a_s3','a_s4','a_s5','a_s6','a_s7','a_s8','a_s9',
+  'a_c1','a_c2','a_c3','a_c4','a_c5',
+  'a_n1','a_n2','a_n3','a_n4','a_n5','a_n6','a_n7','a_n8','a_n9','a_n10','a_n11','a_n12','a_n13',
+  'a_i1','a_i2','a_i3','a_i4','a_i5','a_i6','a_i7','a_i8','a_i9','a_i10',
+  'a_m1','a_m2','a_m3','a_m4','a_m5','a_m6','a_m7','a_m8','a_m9','a_m10','a_m11','a_m12','a_note',
+  'm_furigana','m_name','m_gender','m_birth','m_care_level','m_office','m_author','m_period','m_note','m_service_change','m_goal_change','m_change_reason'
+];
+
+function saveFormData() {
+  const data = {};
+  FORM_IDS.forEach(id => { const e=document.getElementById(id); if(e) data[id]=e.value; });
+  try { localStorage.setItem(userDataKey('forms'), JSON.stringify(data)); } catch(e) {}
+}
+
+function loadFormData() {
+  try {
+    const saved = localStorage.getItem(userDataKey('forms'));
+    if (!saved) return;
+    const data = JSON.parse(saved);
+    FORM_IDS.forEach(id => { const e=document.getElementById(id); if(e && data[id]!=null) e.value=data[id]; });
+    // タブを表示
+    document.getElementById('tabsContainer').classList.add('visible');
+  } catch(e) {}
+}
+
+// フォーム変更時に自動保存（デバウンス）
+let autoSaveTimer = null;
+function triggerAutoSave() {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => { saveFormData(); }, 800);
+}
+
+// 自動保存イベントを全フォームに登録（遅延）
+function attachAutoSave() {
+  FORM_IDS.forEach(id => {
+    const e = document.getElementById(id);
+    if (e) e.addEventListener('input', triggerAutoSave);
+  });
+}
+
+// ===== 管理者用：他ユーザーのデータ閲覧 =====
+function renderUserDataSelector() {
+  if (currentUser?.role !== 'admin') return;
+  const existing = document.getElementById('userDataSection');
+  if (existing) return;
+
+  const container = document.getElementById('tabsContainer');
+  if (!container) return;
+  const banner = document.createElement('div');
+  banner.id = 'userDataSection';
+  banner.style.cssText = 'background:#fff3e0;border:1px solid #f5c6c6;border-radius:8px;padding:12px 20px;margin-bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;';
+  const accounts = getAccounts();
+  const opts = accounts.map(a => `<option value="${esc(a.id)}" ${a.id===currentUser.id?'selected':''}>${esc(a.name)}（${a.id}）</option>`).join('');
+  banner.innerHTML = `
+    <span style="font-weight:700;color:#856404;">👁️ 管理者モード：</span>
+    <span style="color:var(--text-sub);">閲覧するスタッフのデータ：</span>
+    <select id="viewUserSelect" style="border:1.5px solid var(--border);border-radius:6px;padding:6px 10px;font-size:13px;font-family:'Noto Sans JP',sans-serif;" onchange="switchViewUser(this.value)">${opts}</select>
+    <span id="viewingBadge" style="display:none;background:#fdecea;color:#c0392b;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">他スタッフのデータ閲覧中</span>
+  `;
+  container.parentNode.insertBefore(banner, container);
+}
+
+let viewingUserId = null;
+function switchViewUser(userId) {
+  viewingUserId = userId;
+  const badge = document.getElementById('viewingBadge');
+  if (badge) badge.style.display = (userId !== currentUser.id) ? 'inline-block' : 'none';
+  // 選択ユーザーのデータを読み込む
+  const origUser = currentUser;
+  currentUser = { ...currentUser, id: userId };
+  loadVisitRecords();
+  loadFormData();
+  currentUser = origUser;
+  // 表示中ユーザーIDを記憶
+  viewingUserId = userId;
+}
+
+function openChangePwModal() {
+  ['myPwOld','myPwNew1','myPwNew2'].forEach(id => document.getElementById(id).value = '');
+  const msg = document.getElementById('myPwMsg');
+  msg.style.display = 'none';
+  document.getElementById('changePwModal').classList.add('open');
+  setTimeout(() => document.getElementById('myPwOld').focus(), 100);
+}
+
+function doChangePw() {
+  const old  = document.getElementById('myPwOld').value;
+  const new1 = document.getElementById('myPwNew1').value;
+  const new2 = document.getElementById('myPwNew2').value;
+  const msg  = document.getElementById('myPwMsg');
+
+  const showMsg = (text, isError) => {
+    msg.style.display = 'block';
+    msg.style.background = isError ? '#fdecea' : '#e8f4e8';
+    msg.style.color = isError ? '#c0392b' : '#2e8b57';
+    msg.textContent = text;
+  };
+
+  if (old !== currentUser.pw) { showMsg('❌ 現在のパスワードが違います', true); return; }
+  if (!new1) { showMsg('❌ 新しいパスワードを入力してください', true); return; }
+  if (new1.length < 4) { showMsg('❌ パスワードは4文字以上にしてください', true); return; }
+  if (new1 !== new2) { showMsg('❌ 新しいパスワードが一致しません', true); return; }
+
+  // アカウント一覧を更新
+  const accounts = getAccounts();
+  const idx = accounts.findIndex(a => a.id === currentUser.id);
+  if (idx >= 0) {
+    accounts[idx].pw = new1;
+    saveAccounts(accounts);
+    currentUser.pw = new1;
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+  }
+  showMsg('✅ パスワードを変更しました！', false);
+  setTimeout(() => document.getElementById('changePwModal').classList.remove('open'), 1500);
+}
+
+// ===== AUTH & ACCOUNTS =====
+const ACCOUNTS_KEY = 'homehelp_accounts';
+const SESSION_KEY  = 'homehelp_session';
+
+// ロール定義
+// admin    : 全機能 + アカウント管理 + 設定
+// staff    : 書類作成・記録・モニタリング（設定は不可）
+// readonly : 閲覧のみ（編集不可）
+
+let currentUser = null;
+
+function getAccounts() {
+  try {
+    const saved = localStorage.getItem(ACCOUNTS_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  // 初期アカウント
+  return [{ id: 'admin', name: '管理者', pw: 'admin123', role: 'admin' }];
+}
+
+function saveAccounts(accounts) {
+  localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+}
+
+function doLogin() {
+  const id = document.getElementById('loginId').value.trim();
+  const pw = document.getElementById('loginPw').value;
+  const errEl = document.getElementById('loginError');
+  const accounts = getAccounts();
+  const user = accounts.find(a => a.id === id && a.pw === pw);
+  if (!user) {
+    errEl.style.display = 'block';
+    document.getElementById('loginPw').value = '';
+    return;
+  }
+  errEl.style.display = 'none';
+  currentUser = user;
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
+  showMainApp();
+}
+
+function resetSettingsPw() {
+  const id = document.getElementById('resetAdminId').value.trim();
+  const pw = document.getElementById('resetAdminPw').value;
+  const msg = document.getElementById('resetMsg');
+  const accounts = getAccounts();
+  const user = accounts.find(a => a.id === id && a.pw === pw && a.role === 'admin');
+  if (!user) {
+    msg.style.display = 'block';
+    msg.style.background = '#fdecea';
+    msg.style.color = '#c0392b';
+    msg.textContent = '❌ 管理者のID・PWが正しくありません';
+    return;
+  }
+  localStorage.setItem(PW_KEY, '1234');
+  msg.style.display = 'block';
+  msg.style.background = '#e8f4e8';
+  msg.style.color = '#2e8b57';
+  msg.textContent = '✅ 設定パスワードを「1234」にリセットしました';
+  document.getElementById('resetAdminId').value = '';
+  document.getElementById('resetAdminPw').value = '';
+  // 3秒後に閉じる
+  setTimeout(() => { document.getElementById('resetDetails').removeAttribute('open'); msg.style.display='none'; }, 3000);
+}
+
+function doLogout() {
+  if (!confirm('ログアウトしますか？')) return;
+  currentUser = null;
+  sessionStorage.removeItem(SESSION_KEY);
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('loginId').value = '';
+  document.getElementById('loginPw').value = '';
+}
+
+function showMainApp() {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  const roleLabels = { admin:'管理者', staff:'スタッフ', readonly:'閲覧のみ' };
+  document.getElementById('headerUserName').textContent = currentUser.name;
+  document.getElementById('headerUserRole').textContent = roleLabels[currentUser.role] || currentUser.role;
+  applyRoleControl();
+  loadSettings();
+  loadVisitRecords();
+  loadFormData();
+  // 自動保存イベント登録
+  setTimeout(attachAutoSave, 500);
+  // 管理者用スタッフ切替UI
+  if (currentUser.role === 'admin') setTimeout(renderUserDataSelector, 200);
+  if (currentUser.role !== 'readonly') {
+    const s=(id)=>{ const e=document.getElementById(id); if(e && !e.value) e.value=currentUser.name; };
+    s('p_author'); s('m_author');
+  }
+}
+
+function applyRoleControl() {
+  const role = currentUser.role;
+  // 設定ボタン：adminのみ
+  const btnSettings = document.getElementById('btnSettings');
+  if (btnSettings) btnSettings.style.display = role === 'admin' ? '' : 'none';
+  // readonlyの場合は全inputを無効化（遅延処理）
+  if (role === 'readonly') {
+    setTimeout(() => {
+      document.querySelectorAll('#mainApp input, #mainApp textarea, #mainApp select, #mainApp button:not(.tab-btn):not(#btnLogout)').forEach(el => {
+        if (!el.classList.contains('tab-btn') && el.id !== 'btnLogout') el.disabled = true;
+      });
+    }, 300);
+  }
+}
+
+// 設定モーダルにアカウント管理セクションを動的に追加
+function renderAccountSection() {
+  if (currentUser?.role !== 'admin') return;
+  const existing = document.getElementById('accountSection');
+  if (existing) { renderAccountTable(); return; }
+
+  const modalBody = document.querySelector('#settingsModal .modal-body');
+  const section = document.createElement('div');
+  section.className = 'modal-section';
+  section.id = 'accountSection';
+  section.innerHTML = `
+    <div class="modal-section-title">👥 アカウント管理</div>
+    <p style="font-size:12px;color:var(--text-sub);margin-bottom:12px;">職員のID・パスワード・ロールを管理します。</p>
+    <div style="overflow-x:auto;">
+      <table class="account-table" id="accountTable">
+        <thead><tr>
+          <th>ID</th><th>氏名</th><th>パスワード</th>
+          <th>ロール</th><th></th>
+        </tr></thead>
+        <tbody id="accountTbody"></tbody>
+      </table>
+    </div>
+    <button class="btn-add-small" style="margin-top:10px;" onclick="addAccountRow()">＋ アカウントを追加</button>
+    <button class="btn-primary" style="margin-top:10px;margin-left:8px;font-size:12px;padding:7px 16px;" onclick="saveAccounts_();showToast();">💾 アカウントを保存</button>
+    <div style="margin-top:14px;padding:10px 14px;background:#fff3e0;border-radius:7px;font-size:12px;color:#856404;">
+      ⚠️ <strong>ロールについて：</strong>
+      管理者＝全機能＋設定・アカウント管理 ／ スタッフ＝書類作成・記録・モニタリング ／ 閲覧のみ＝参照のみ（編集不可）
+    </div>
+  `;
+  modalBody.insertBefore(section, modalBody.firstChild);
+  renderAccountTable();
+}
+
+function renderAccountTable() {
+  const accounts = getAccounts();
+  const tbody = document.getElementById('accountTbody');
+  if (!tbody) return;
+  tbody.innerHTML = accounts.map((a, i) => `
+    <tr>
+      <td><input type="text" value="${esc(a.id)}" placeholder="ID" data-field="id" data-idx="${i}" style="width:90px;" ${a.id==='admin'?'readonly':''}></td>
+      <td><input type="text" value="${esc(a.name)}" placeholder="氏名" data-field="name" data-idx="${i}" style="width:100px;"></td>
+      <td><input type="password" value="${esc(a.pw)}" placeholder="パスワード" data-field="pw" data-idx="${i}" style="width:110px;"></td>
+      <td>
+        <select data-field="role" data-idx="${i}">
+          <option value="admin" ${a.role==='admin'?'selected':''}>管理者</option>
+          <option value="staff" ${a.role==='staff'?'selected':''}>スタッフ</option>
+          <option value="readonly" ${a.role==='readonly'?'selected':''}>閲覧のみ</option>
+        </select>
+      </td>
+      <td>${a.id==='admin'?'<span style="font-size:11px;color:#aaa;">削除不可</span>':`<button class="btn-danger-sm" onclick="removeAccountRow(${i})">削除</button>`}</td>
+    </tr>
+  `).join('');
+}
+
+function addAccountRow() {
+  const accounts = getAccounts();
+  accounts.push({ id: '', name: '', pw: '', role: 'staff' });
+  saveAccounts(accounts);
+  renderAccountTable();
+}
+
+function removeAccountRow(i) {
+  const accounts = getAccounts();
+  if (accounts[i]?.id === 'admin') return;
+  if (!confirm(`「${accounts[i].name || accounts[i].id}」を削除しますか？`)) return;
+  accounts.splice(i, 1);
+  saveAccounts(accounts);
+  renderAccountTable();
+}
+
+function saveAccounts_() {
+  const rows = document.querySelectorAll('#accountTbody tr');
+  const accounts = Array.from(rows).map(row => {
+    const get = field => row.querySelector(`[data-field="${field}"]`)?.value.trim() || '';
+    return { id: get('id'), name: get('name'), pw: get('pw'), role: get('role') };
+  }).filter(a => a.id && a.pw);
+  // adminは必ず残す
+  if (!accounts.find(a => a.id === 'admin')) {
+    alert('管理者(admin)アカウントは削除できません。');
+    return;
+  }
+  saveAccounts(accounts);
+  renderAccountTable();
+}
+
+// ※ openSettingsModal は上で統合済み
+
+// セッション復元
+(function restoreSession() {
+  try {
+    const saved = sessionStorage.getItem(SESSION_KEY);
+    if (saved) {
+      currentUser = JSON.parse(saved);
+      showMainApp();
+      return;
+    }
+  } catch(e) {}
+  document.getElementById('loginPage').style.display = 'flex';
+})();
+
+// 起動時に設定を読み込む
+loadSettings();
+</script>
+</div><!-- /mainApp -->
+</body>
+</html>
